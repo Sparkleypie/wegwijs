@@ -1,0 +1,89 @@
+/* Made for road signs. Its letters sit high in their line, so the two overrides put them in the middle. */
+@font-face {
+  font-family: 'Overpass Variable'; font-weight: 100 900; font-display: swap; ascent-override: 98%; descent-override: 29%;
+  src: url('@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2') format('woff2-variations');
+}
+:root {
+  --sign: #0b4c9c;
+  --sign-dark: #083a78;
+  --sign-soft: #e6eef8;
+  --yellow: #ffc917;
+  --yellow-soft: #fff4cc;
+  --green: #1b7a4b;
+  --green-soft: #e0f2e8;
+  --red: #b3261e;
+  --ink: #15233b;
+  --muted: #55627a;
+  --line: #d5dce8;
+  --bg: #f3f6fa;
+  --card: #fff;
+  font-family: 'Overpass Variable', 'Segoe UI', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--bg);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1 { font-size: 30px; font-weight: 800; line-height: 1.2; letter-spacing: -.4px; text-wrap: balance; }
+h2 { font-size: 19px; font-weight: 750; line-height: 1.3; }
+h3 { font-size: 16px; font-weight: 700; line-height: 1.35; }
+a { color: var(--sign); text-underline-offset: 3px; }
+a:hover { color: var(--sign-dark); }
+svg.lucide { flex: none; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.stack { display: grid; gap: 16px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.break { overflow-wrap: anywhere; min-width: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
+.head p { margin-top: 6px; max-width: 60ch; color: var(--muted); }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 20px; min-width: 0; }
+.card > h2 { margin-bottom: 14px; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 16px;
+  border: 2px solid var(--sign); border-radius: 6px; background: var(--sign); color: #fff; font: inherit; font-weight: 700; font-size: 15px;
+  text-decoration: none; text-align: center; cursor: pointer;
+}
+.button:hover { background: var(--sign-dark); border-color: var(--sign-dark); color: #fff; }
+.button.light { background: #fff; border-color: #a9bad3; color: var(--sign); }
+.button.light:hover { border-color: var(--sign); background: var(--sign-soft); }
+.button.compact { min-height: 36px; padding: 4px 12px; font-size: 14px; }
+.button:disabled { opacity: .5; cursor: not-allowed; }
+.link { padding: 6px 0; border: 0; background: none; color: var(--sign); font: inherit; font-size: 14px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link.red { color: var(--red); }
+
+label, .label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; }
+input:not([type='checkbox']), textarea, select {
+  width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid #a9bad3; border-radius: 6px; background: #fff; color: var(--ink); font: inherit;
+}
+textarea { display: block; resize: vertical; min-height: 90px; line-height: 1.5; }
+::placeholder { color: #6b7890; opacity: 1; }
+.hint { margin-top: 6px; font-size: 14px; color: var(--muted); }
+
+.tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 4px; font-size: 13px; font-weight: 700; line-height: 1.5; }
+.tag.good { background: var(--green-soft); color: #14603a; }
+.tag.warn { background: var(--yellow); color: #3d2f00; }
+.tag.blue { background: var(--sign-soft); color: var(--sign-dark); }
+
+.bar { height: 8px; border-radius: 4px; background: #dbe3ee; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--green); transition: width .3s; }
+
+.list > li { padding: 14px 0; border-top: 1px solid var(--line); }
+.list > li:first-child { border-top: 0; padding-top: 0; }
+.list > li:last-child { padding-bottom: 0; }
+.empty { padding: 20px; border: 1px dashed #a9bad3; border-radius: 6px; color: var(--muted); }
+
+/* The sign at a turn: flat on the left, pointing to the right. */
+.sign { display: inline-block; padding: 7px 34px 7px 16px; background: var(--sign); color: #fff; font-weight: 750; clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%); }
+
+@media (max-width: 760px) { h1 { font-size: 25px; } .card { padding: 16px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

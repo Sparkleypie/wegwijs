@@ -1,0 +1,19 @@
+const date = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+const relative = new Intl.RelativeTimeFormat('nl-NL', { numeric: 'auto' });
+
+const daysSince = (iso) => Math.round((new Date().setHours(12, 0, 0, 0) - new Date(iso).setHours(12, 0, 0, 0)) / 86_400_000);
+
+export const formatDate = (iso) => date.format(new Date(iso));
+export function ago(iso) {
+  const days = daysSince(iso);
+  if (days < 14) return relative.format(-days, 'day');
+  if (days < 60) return relative.format(-Math.round(days / 7), 'week');
+  return relative.format(-Math.round(days / 30.4), 'month');
+}
+export const today = () => new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+export const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+export const PHASES = [
+  { id: 'dag', name: 'Je eerste dag' },
+  { id: 'week', name: 'Je eerste week' },
+  { id: 'maand', name: 'Je eerste maand' }
+];

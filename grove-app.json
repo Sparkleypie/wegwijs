@@ -1,0 +1,16 @@
+{
+  "slug": "wegwijs",
+  "name": "Wegwijs",
+  "blurb": "Een demo: de plek waar een nieuwe collega alles vindt om te beginnen.",
+  "claim": "ga_18BYVtpG1LSDOjaBO93RO83s",
+  "port": 3000,
+  "health": "/api/health",
+  "data_path": "/data",
+  "env": {
+    "TZ": "Europe/Amsterdam"
+  },
+  "secrets": ["DEMO_PASSWORD"],
+  "resources": { "mem_mb": 256 },
+  "access": "none",
+  "egress": "off"
+}

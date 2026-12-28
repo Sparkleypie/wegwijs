@@ -1,0 +1,12 @@
+.git
+.github
+node_modules
+dist
+data
+test
+.env
+.env.*
+*.md
+*.log
+*.cmd
+Dockerfile

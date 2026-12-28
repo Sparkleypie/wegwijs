@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { createApp } from '../server/app.js';
@@ -7,9 +8,9 @@ import { openDatabase } from '../server/db.js';
 
 const PASSWORD = 'samen-op-weg';
 
-async function start(t, password = PASSWORD) {
+async function start(t, password = PASSWORD, trustProxy = undefined) {
   const db = openDatabase(':memory:');
-  const server = await new Promise((resolve) => { const s = createApp({ db, password }).listen(0, '127.0.0.1', () => resolve(s)); });
+  const server = await new Promise((resolve) => { const s = createApp({ db, password, trustProxy }).listen(0, '127.0.0.1', () => resolve(s)); });
   t.after(() => { server.closeAllConnections(); server.close(); db.close(); });
   const url = `http://127.0.0.1:${server.address().port}/api`;
   const call = (method, path, { body, ...headers } = {}) =>
@@ -59,6 +60,17 @@ test('guessing stops working after a while, for that visitor only', async (t) =>
   assert.deepEqual([403, 429].map((status) => tries.filter((response) => response.status === status).length), [20, 5]);
   assert.equal((await enter(PASSWORD, from('203.0.113.5'))).status, 429, 'even the right one has to wait now');
   assert.equal((await enter(PASSWORD, from('203.0.113.6'))).status, 204);
+});
+
+test('online, visitors are told apart behind the servers of Grove Apps', async (t) => {
+  const { env } = JSON.parse(readFileSync(join(import.meta.dirname, '../grove-app.json'), 'utf8'));
+  const { enter } = await start(t, PASSWORD, env.TRUST_PROXY);
+  const from = (address) => ({ 'X-Forwarded-For': `${address}, 100.100.128.226`, 'X-Forwarded-Proto': 'https' });
+  await Promise.all(Array.from({ length: 20 }, () => enter('gok', from('203.0.113.5'))));
+  assert.equal((await enter(PASSWORD, from('203.0.113.5'))).status, 429);
+  const other = await enter(PASSWORD, from('203.0.113.6'));
+  assert.equal(other.status, 204);
+  assert.match(other.headers.get('set-cookie'), /Secure/);
 });
 
 test('it does not start where others can reach it without a good password', async () => {

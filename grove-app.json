@@ -7,7 +7,8 @@
   "health": "/api/health",
   "data_path": "/data",
   "env": {
-    "TZ": "Europe/Amsterdam"
+    "TZ": "Europe/Amsterdam",
+    "TRUST_PROXY": "loopback, linklocal, uniquelocal, 100.64.0.0/10"
   },
   "secrets": ["DEMO_PASSWORD"],
   "resources": { "mem_mb": 256 },

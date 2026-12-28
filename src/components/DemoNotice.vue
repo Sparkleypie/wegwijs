@@ -1,5 +1,5 @@
 <template>
-  <p class="notice"><strong>Dit is een demo met een verzonnen team.</strong> Zet er geen echte namen, klantgegevens of bedrijfsinformatie in.</p>
+  <p class="notice"><strong>Dit is een demo met een verzonnen team.</strong> Zet er geen echte namen, wachtwoorden, locaties of andere bedrijfsinformatie in.</p>
 </template>
 
 <style scoped>

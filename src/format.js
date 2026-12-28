@@ -12,6 +12,9 @@ export function ago(iso) {
 }
 export const today = () => new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
 export const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+// A title halfway a sentence: only the first letter changes, so names like SharePoint stay as they are.
+export const midway = (title) => title.charAt(0).toLowerCase() + title.slice(1);
+
 export const PHASES = [
   { id: 'dag', name: 'Je eerste dag' },
   { id: 'week', name: 'Je eerste week' },

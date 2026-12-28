@@ -54,10 +54,10 @@ async function save() {
       <button v-if="!helping" type="button" class="button light" @click="helping = true"><Sparkles :size="18" />Heb je alleen losse notities? Laat AI helpen</button>
       <template v-else>
         <h2>Van losse notities naar uitleg</h2>
-        <div><label for="p-notes">1. Typ of plak hier wat je weet, zo rommelig als je wilt</label><textarea id="p-notes" v-model="notes" rows="5" placeholder="eerst klant opzoeken, dan nieuwe datum, let op: niet op vrijdag..." /></div>
+        <div><label for="p-notes">1. Typ of plak hier wat je weet, zo rommelig als je wilt</label><textarea id="p-notes" v-model="notes" rows="5" placeholder="eerst contactpersoon bellen, dan toegang regelen, let op: niet op vrijdag..." /></div>
         <div><p class="label">2. Kopieer de opdracht en plak die in het AI-hulpmiddel dat je op je werk mag gebruiken</p>
           <button type="button" class="button" :disabled="!notes.trim()" @click="copy"><Copy :size="17" />Kopieer de opdracht</button>
-          <p class="hint">Laat gegevens van klanten weg. Wegwijs verstuurt zelf niets.</p></div>
+          <p class="hint">Laat wachtwoorden en gegevens van klanten weg. Wegwijs verstuurt zelf niets.</p></div>
         <p class="label">3. Plak het antwoord hieronder bij De uitleg, en lees het goed na</p>
       </template>
     </section>

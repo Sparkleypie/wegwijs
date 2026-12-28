@@ -64,7 +64,7 @@ const toggle = (question) => change(isCurious(question) ? 'DELETE' : 'PUT', `/qu
       <li v-for="question in answered" :key="question.id" class="break">
         <h3>{{ question.text }}</h3>
         <p v-if="question.answer">{{ question.answer }}</p>
-        <p v-else-if="pageOf(question.answerPageId)">Dat staat in <RouterLink :to="`/uitleg/${question.answerPageId}`">{{ pageOf(question.answerPageId).title }}</RouterLink>.</p>
+        <p v-else-if="pageOf(question.answerPageId)">Het antwoord staat hier: <RouterLink :to="`/uitleg/${question.answerPageId}`">{{ pageOf(question.answerPageId).title }}</RouterLink></p>
         <p class="small muted">Beantwoord door {{ nameOf(question.answeredBy) }}, {{ ago(question.answeredAt) }}</p>
       </li>
     </ul>

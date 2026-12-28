@@ -30,7 +30,7 @@ const nothing = computed(() => !found.value.pages.length && !found.value.topics.
       <h2>Vragen</h2>
       <ul class="list"><li v-for="question in found.questions" :key="question.id" class="break"><h3>{{ question.text }}</h3>
         <p v-if="question.answer">{{ question.answer }}</p>
-        <p v-else-if="question.answerPageId">Dat staat in <RouterLink :to="`/uitleg/${question.answerPageId}`">{{ pageOf(question.answerPageId)?.title }}</RouterLink>.</p>
+        <p v-else-if="question.answerPageId">Het antwoord staat hier: <RouterLink :to="`/uitleg/${question.answerPageId}`">{{ pageOf(question.answerPageId)?.title }}</RouterLink></p>
         <p v-else class="muted">Nog zonder antwoord. <RouterLink to="/vragen">Weet jij het?</RouterLink></p></li></ul>
     </section>
   </div>

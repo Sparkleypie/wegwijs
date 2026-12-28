@@ -2,7 +2,7 @@
 import { ArrowRight } from '@lucide/vue';
 import { computed } from 'vue';
 import TaskItem from '../components/TaskItem.vue';
-import { plural, today } from '../format.js';
+import { midway, plural, today } from '../format.js';
 import { isNew, me, nameOf, newcomers, openQuestions, personOf, planOf, store } from '../store.js';
 
 const plan = computed(() => planOf(me.value.id));
@@ -20,7 +20,7 @@ const reasons = {
 const pages = computed(() => store.data.pages.length);
 const upToDate = computed(() => store.data.pages.filter((page) => !page.needsCheck).length);
 const orphans = computed(() => store.data.topics.filter((topic) => !topic.personId).length);
-const buddyTopics = computed(() => store.data.topics.filter((topic) => topic.personId === buddy.value?.id).map((topic) => topic.name.toLowerCase()));
+const buddyTopics = computed(() => store.data.topics.filter((topic) => topic.personId === buddy.value?.id).map((topic) => midway(topic.name)));
 </script>
 
 <template>
@@ -50,7 +50,7 @@ const buddyTopics = computed(() => store.data.topics.filter((topic) => topic.per
           <li v-for="person in guiding" :key="person.id" class="stack tight">
             <div class="between"><h3>{{ person.name }}</h3><span class="small muted">{{ person.plan.done }} van de {{ person.plan.total }} gedaan</span></div>
             <div class="bar"><span :style="{ width: `${person.plan.done / person.plan.total * 100}%` }" /></div>
-            <p v-if="person.plan.next[0]" class="small">Nu aan de beurt: {{ person.plan.next[0].title.toLowerCase() }}. <RouterLink :to="{ path: '/startplan', query: { wie: person.id } }">Bekijk het plan van {{ person.name }}</RouterLink></p>
+            <p v-if="person.plan.next[0]" class="small">Nu aan de beurt: {{ midway(person.plan.next[0].title) }}. <RouterLink :to="{ path: '/startplan', query: { wie: person.id } }">Bekijk het plan van {{ person.name }}</RouterLink></p>
           </li>
         </ul>
       </section>

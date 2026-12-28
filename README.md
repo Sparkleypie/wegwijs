@@ -16,9 +16,13 @@ Wegwijs draait zolang het zwarte venster open blijft. Je hebt [Node.js](https://
 
 ## Zo laat je het zien, in vijf minuten
 
-1. Kijk als **Noor**, die vier dagen geleden begon. Vink een stap af.
+Vertel eerst in één minuut hoe een eerste werkdag of een eerste bezoek aan een locatie nu gaat.
+
+1. Kijk als **Noor**, die vier dagen geleden begon. De volgende stap is het eerste eigen bezoek voorbereiden.
+   Open de uitleg die erbij hoort: niemand gaat op pad zonder voorbereiding en zonder achterwacht.
 2. Zoek op `parkeerplaats`. Daar is niets over geschreven, dus je maakt er een vraag van.
-3. Kijk als **Samir** en maak uitleg van de vraag "Wie mag een korting goedkeuren?". Kies Willem om die bij te houden.
+3. Kijk als **Samir** en maak uitleg van de vraag "Wie beslist of een systeem overdag uit mag?". Kies Willem om
+   die bij te houden.
 4. Kijk als **Willem**. De pagina wacht op controle. Klik op **Ja, dit klopt**.
 5. Kijk weer als **Noor**. Bij Vragen staat nu waar het antwoord te vinden is.
 
@@ -38,6 +42,7 @@ een ander. Voor echt gebruik zijn nog nodig:
 - inloggen, het liefst met het account van het werk
 - collega's toevoegen en aanpassen
 - een plek om te draaien die het bedrijf goedkeurt, met back-ups
+- afspraken over wat er op een locatiekaart mag staan. Wachtwoorden en toegangscodes horen er nooit op
 - de knop **Demo opnieuw beginnen** weghalen
 
 ## De demo delen

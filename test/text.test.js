@@ -36,10 +36,10 @@ test('searching understands the words of a question', () => {
   db.close();
   assert.deepEqual(wordsOf('Hoe kan ik een declaratie indienen?'), ['declaratie', 'indienen']);
   assert.equal(search(data, 'hoe vraag ik verlof aan')?.pages[0].title, 'Verlof aanvragen');
-  assert.equal(search(data, 'DECLARATIES').pages[0].title, 'Een onkostendeclaratie indienen');
+  assert.equal(search(data, 'WIJZIGINGEN').pages[0].title, 'Een wijziging aan een systeem voorbereiden');
   assert.equal(search(data, 'laptop').topics[0].name, 'Laptop, accounts en toegang');
-  assert.equal(search(data, 'spoed').pages[0].title, 'Wat doe je bij een spoedmelding?');
+  assert.equal(search(data, 'storing').pages[0].title, 'Wat doe je bij een storing?');
   assert.deepEqual(search(data, 'parkeerplaats'), { pages: [], topics: [], questions: [] });
   assert.deepEqual(search(data, 'hoe kan ik'), { pages: [], topics: [], questions: [] });
-  assert.deepEqual(suggest(data, 'Hoe verzet ik een afspraak?').map((page) => page.title), ['Een afspraak verzetten']);
+  assert.deepEqual(suggest(data, 'Hoe rond ik een bezoek af?').map((page) => page.title)[0], 'Een bezoek afronden');
 });

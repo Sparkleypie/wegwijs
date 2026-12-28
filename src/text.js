@@ -44,7 +44,7 @@ Regels:
 - Begin met één zin die vertelt wanneer je dit nodig hebt.
 - Zet daarna een kop "## Stappen" met een genummerde lijst.
 - Sluit alleen als het nodig is af met een kop "## Let op" en een lijst met streepjes.
-- Laat namen en gegevens van klanten weg.
+- Laat wachtwoorden, namen en gegevens van klanten weg.
 - Geef alleen de uitleg zelf, zonder titel en zonder inleiding of afsluiting van jou.
 
 Notities:

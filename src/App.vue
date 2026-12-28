@@ -18,7 +18,7 @@ const tabs = [
   { to: '/wie', label: 'Wie doet wat', icon: Users },
   { to: '/vragen', label: 'Vragen', icon: CircleHelp }
 ];
-const isHere = (to) => (to === '/' ? route.path === '/' : route.path.startsWith(to));
+const isHere = (to) => (to === '/' ? route.path === '/' || route.path.startsWith('/op-pad') : route.path.startsWith(to));
 
 watch(() => route.query.q, (value) => { if (route.path === '/zoeken') query.value = value ?? ''; });
 watch(() => route.path, (path) => { if (path !== '/zoeken') query.value = ''; });

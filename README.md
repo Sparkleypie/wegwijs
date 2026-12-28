@@ -3,6 +3,8 @@
 Eén plek waar een nieuwe collega alles vindt om te beginnen.
 
 - **Vandaag**: wat er op je wacht, en hoe het team ervoor staat.
+- **Ik ga op pad**: kies een locatie en zie wie je ontvangt, wat er staat en wat je nog moet regelen. Een ervaren
+  collega belooft de telefoon op te nemen. Na afloop vraagt Wegwijs of de locatiekaart klopte.
 - **Startplan**: wat je doet op je eerste dag, in je eerste week en in je eerste maand.
 - **Uitleg**: korte pagina's met stappen. Elke pagina heeft iemand die hem bijhoudt. Na drie maanden vraagt
   Wegwijs of alles nog klopt. Wijzigt iemand anders de pagina, dan leest die persoon het eerst na.
@@ -18,9 +20,10 @@ Wegwijs draait zolang het zwarte venster open blijft. Je hebt [Node.js](https://
 
 Vertel eerst in één minuut hoe een eerste werkdag of een eerste bezoek aan een locatie nu gaat.
 
-1. Kijk als **Noor**, die vier dagen geleden begon. De volgende stap is het eerste eigen bezoek voorbereiden.
-   Open de uitleg die erbij hoort: niemand gaat op pad zonder voorbereiding en zonder achterwacht.
-2. Zoek op `parkeerplaats`. Daar is niets over geschreven, dus je maakt er een vraag van.
+1. Kijk als **Noor**, die vier dagen geleden begon en voor het eerst naar een locatie gaat. Klik op **Ik ga op
+   pad**, kies vestiging Noord en zet het bezoek klaar. Kijk even als **Samir** en klik op **Ja, ik neem op**.
+2. Kijk weer als **Noor**: er is iemand die opneemt, en de locatiekaart staat klaar. Zoek daarna op
+   `parkeerplaats`. Daar is niets over geschreven, dus je maakt er een vraag van.
 3. Kijk als **Samir** en maak uitleg van de vraag "Wie beslist of een systeem overdag uit mag?". Kies Willem om
    die bij te houden.
 4. Kijk als **Willem**. De pagina wacht op controle. Klik op **Ja, dit klopt**.
@@ -40,7 +43,8 @@ Dit is een eerste versie met een verzonnen team. Je kiest zelf wie je bent, dus 
 een ander. Voor echt gebruik zijn nog nodig:
 
 - inloggen, het liefst met het account van het werk
-- collega's toevoegen en aanpassen
+- collega's toevoegen en aanpassen, met een telefoonnummer om je achterwacht te bellen
+- een afspraak over wie mag zien waar collega's zijn. Een afgerond bezoek wordt meteen verwijderd
 - een plek om te draaien die het bedrijf goedkeurt, met back-ups
 - afspraken over wat er op een locatiekaart mag staan. Wachtwoorden en toegangscodes horen er nooit op
 - de knop **Demo opnieuw beginnen** weghalen

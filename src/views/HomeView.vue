@@ -1,15 +1,19 @@
 <script setup>
-import { ArrowRight } from '@lucide/vue';
+import { ArrowRight, MapPin } from '@lucide/vue';
 import { computed } from 'vue';
 import TaskItem from '../components/TaskItem.vue';
+import TripList from '../components/TripList.vue';
 import { midway, plural, today } from '../format.js';
-import { isNew, me, nameOf, newcomers, openQuestions, personOf, planOf, store } from '../store.js';
+import { isNew, me, myTrip, nameOf, newcomers, openQuestions, personOf, planOf, store } from '../store.js';
 
 const plan = computed(() => planOf(me.value.id));
 const buddy = computed(() => personOf(me.value.buddyId));
 const toCheck = computed(() => store.data.pages.filter((page) => page.needsCheck && page.ownerId === me.value.id));
 const aboutMine = computed(() => openQuestions.value.filter((question) => store.data.pages.some((page) => page.id === question.aboutPageId && page.ownerId === me.value.id)));
 const guiding = computed(() => newcomers.value.filter((person) => person.buddyId === me.value.id).map((person) => ({ ...person, plan: planOf(person.id) })));
+
+// Someone's own visit, or a colleague who needs an answer, goes before everything else.
+const tripsFirst = computed(() => Boolean(myTrip.value) || store.data.trips.some((trip) => trip.standbyId === me.value.id && !trip.standbySays));
 
 const reasons = {
   new: (page) => `${nameOf(page.updatedBy)} heeft dit geschreven of gewijzigd. Lees jij het na?`,
@@ -29,10 +33,12 @@ const buddyTopics = computed(() => store.data.topics.filter((topic) => topic.per
       <h1>{{ isNew ? `Welkom, ${me.name}` : `Hoi ${me.name}` }}</h1>
       <p>Het is {{ today() }}. {{ isNew ? 'Dit staat er voor je klaar.' : 'Dit wacht op jou, en zo staat het team ervoor.' }}</p>
     </div>
+    <RouterLink v-if="!myTrip" to="/op-pad" class="button"><MapPin :size="18" />Ik ga op pad</RouterLink>
   </div>
 
   <div class="columns">
     <div class="stack">
+      <TripList v-if="tripsFirst" />
       <section v-if="isNew" class="card">
         <h2>Je volgende stappen</h2>
         <div class="progress">
@@ -72,6 +78,7 @@ const buddyTopics = computed(() => store.data.topics.filter((topic) => topic.per
         </ul>
         <p v-else class="muted">Al jouw pagina's zijn bij. Er is niets om na te kijken.</p>
       </section>
+      <TripList v-if="!tripsFirst && store.data.trips.length" />
     </div>
 
     <div class="stack">

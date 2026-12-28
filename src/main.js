@@ -10,6 +10,7 @@ import PageView from './views/PageView.vue';
 import PagesView from './views/PagesView.vue';
 import PlanView from './views/PlanView.vue';
 import SearchView from './views/SearchView.vue';
+import TripView from './views/TripView.vue';
 
 const router = createRouter({
   history: createWebHistory(),
@@ -23,6 +24,7 @@ const router = createRouter({
     { path: '/uitleg/:id(\\d+)/wijzigen', component: EditPageView },
     { path: '/wie', component: ContactsView },
     { path: '/vragen', component: AnswersView },
+    { path: '/op-pad/:id(\\d+)?', component: TripView },
     { path: '/zoeken', component: SearchView },
     { path: '/:rest(.*)*', redirect: '/' }
   ]

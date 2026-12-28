@@ -1,11 +1,11 @@
 <script setup>
-import { ArrowLeft, Check, Pencil } from '@lucide/vue';
+import { ArrowLeft, Check, MapPin, Pencil } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import PageStatus from '../components/PageStatus.vue';
 import PageText from '../components/PageText.vue';
 import { ago } from '../format.js';
-import { change, me, nameOf, openQuestions, pageOf } from '../store.js';
+import { change, me, myTrip, nameOf, openQuestions, pageOf } from '../store.js';
 import { countGaps } from '../text.js';
 
 const route = useRoute();
@@ -30,7 +30,8 @@ async function ask() {
     <div class="head">
       <div class="stack tight"><h1 class="break">{{ page.title }}</h1>
         <div class="row"><PageStatus :page="page" /><span class="small muted">Bijgehouden door {{ nameOf(page.ownerId) }}</span></div></div>
-      <RouterLink :to="`/uitleg/${page.id}/wijzigen`" class="button light"><Pencil :size="17" />Wijzigen</RouterLink>
+      <div class="row"><RouterLink v-if="page.isLocation && !myTrip" :to="{ path: '/op-pad', query: { naar: page.id } }" class="button"><MapPin :size="18" />Ik ga hierheen</RouterLink>
+        <RouterLink :to="`/uitleg/${page.id}/wijzigen`" class="button light"><Pencil :size="17" />Wijzigen</RouterLink></div>
     </div>
 
     <div v-if="page.needsCheck" class="check">

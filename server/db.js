@@ -64,6 +64,25 @@ const MIGRATIONS = [
     done_at   TEXT NOT NULL,
     PRIMARY KEY (task_id, person_id)
   ) STRICT;
+  `,
+  `
+  ALTER TABLE pages ADD COLUMN is_location INTEGER NOT NULL DEFAULT 0; -- the card of a place colleagues visit
+  UPDATE pages SET is_location = 1 WHERE title LIKE 'Locatiekaart:%';
+
+  -- Someone who is about to visit a location. Gone when the visit is over: nobody needs to know who was where.
+  CREATE TABLE trips (
+    id           INTEGER PRIMARY KEY,
+    person_id    INTEGER NOT NULL UNIQUE REFERENCES people(id),
+    page_id      INTEGER NOT NULL REFERENCES pages(id),
+    day          TEXT NOT NULL, -- 2027-01-04
+    standby_id   INTEGER NOT NULL REFERENCES people(id), -- picks up the phone
+    standby_says TEXT CHECK (standby_says IN ('ja', 'nee')) -- empty until they answer
+  ) STRICT;
+  CREATE TABLE trip_ready (
+    trip_id INTEGER NOT NULL REFERENCES trips(id) ON DELETE CASCADE,
+    item    TEXT NOT NULL,
+    PRIMARY KEY (trip_id, item)
+  ) STRICT;
   `
 ];
 
@@ -85,7 +104,7 @@ export function openDatabase(file) {
 // Puts the made up team back as it was.
 export function reset(db) {
   transaction(db, () => {
-    for (const table of ['task_done', 'tasks', 'topics', 'same_question', 'questions', 'pages', 'people']) db.exec(`DELETE FROM ${table}`);
+    for (const table of ['trip_ready', 'trips', 'task_done', 'tasks', 'topics', 'same_question', 'questions', 'pages', 'people']) db.exec(`DELETE FROM ${table}`);
     seed(db);
   });
 }

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createApp } from '../server/app.js';
+import { createApp, dayKey } from '../server/app.js';
 import { openDatabase } from '../server/db.js';
 
 const [SAMIR, LOTTE, PRIYA, NOOR, JESSE] = [1, 2, 4, 6, 7];
+const [FIRST_VISIT, NOORD] = [1, 2];
 
 async function start(t) {
   const db = openDatabase(':memory:');
@@ -23,7 +24,7 @@ async function start(t) {
 test('the made up team shows every situation', async (t) => {
   const { state } = await start(t);
   const { pages, questions, topics, tasks, done } = await state();
-  assert.deepEqual(['new', 'old', null].map((kind) => pages.filter((page) => page.needsCheck === kind).length), [1, 2, 6]);
+  assert.deepEqual(['new', 'old', null].map((kind) => pages.filter((page) => page.needsCheck === kind).length), [1, 3, 6]);
   assert.equal(questions.filter((question) => !question.answeredAt).length, 3);
   assert.equal(topics.filter((topic) => !topic.personId).length, 1);
   assert.deepEqual([NOOR, JESSE].map((id) => done.filter((entry) => entry.personId === id).length), [5, 11]);
@@ -114,6 +115,55 @@ test('the plan and the contacts can be changed, and the demo can start over', as
   const again = await state();
   const words = ({ tasks: a, topics: b, pages: c, questions: d }) => [a, b, c, d].map((list) => list.map((item) => item.title ?? item.name ?? item.text));
   assert.deepEqual(words(again), words(before));
+});
+
+test('nobody goes on the road without someone who picks up the phone', async (t) => {
+  const { as, state } = await start(t);
+  const [noor, samir, lotte] = [as(NOOR), as(SAMIR), as(LOTTE)];
+  const today = dayKey();
+  const plan = { pageId: NOORD, day: today, standbyId: SAMIR };
+  const wrong = [{ pageId: FIRST_VISIT }, { pageId: 99 }, { day: dayKey(Date.now() - 86_400_000) }, { day: '2030-02-31' }, { day: 'morgen' }, { day: null }, { standbyId: NOOR }, { standbyId: JESSE }, { standbyId: null }];
+  for (const change of wrong) assert.equal((await noor('POST', '/trips', { ...plan, ...change })).status, 400, JSON.stringify(change));
+
+  const { id } = (await noor('POST', '/trips', plan)).data;
+  assert.equal((await noor('POST', '/trips', plan)).status, 409);
+  const find = async () => (await state()).trips.find((trip) => trip.id === id);
+  assert.deepEqual(await find(), { id, personId: NOOR, pageId: NOORD, day: today, standbyId: SAMIR, standbySays: null, ready: [] });
+
+  for (const someone of [noor, lotte]) assert.equal((await someone('PUT', `/trips/${id}/answer`, { says: 'ja' })).status, 403, 'only Samir can promise that');
+  assert.equal((await samir('PUT', `/trips/${id}/answer`, { says: 'misschien' })).status, 400);
+  await samir('PUT', `/trips/${id}/answer`, { says: 'nee' });
+  assert.equal((await find()).standbySays, 'nee');
+  assert.equal((await samir('PUT', `/trips/${id}/standby`, { standbyId: LOTTE })).status, 403);
+  await noor('PUT', `/trips/${id}/standby`, { standbyId: LOTTE });
+  assert.deepEqual([(await find()).standbyId, (await find()).standbySays], [LOTTE, null], 'someone else has to answer again');
+  await lotte('PUT', `/trips/${id}/answer`, { says: 'ja' });
+
+  assert.equal((await samir('PUT', `/trips/${id}/ready/kaart`)).status, 403);
+  assert.equal((await noor('PUT', `/trips/${id}/ready/koffie`)).status, 404);
+  for (const item of ['kaart', 'kaart', 'contact']) assert.equal((await noor('PUT', `/trips/${id}/ready/${item}`)).status, 204);
+  await noor('DELETE', `/trips/${id}/ready/contact`);
+  assert.deepEqual([(await find()).standbySays, (await find()).ready], ['ja', ['kaart']]);
+
+  assert.equal((await samir('DELETE', `/trips/${id}`)).status, 403);
+  assert.equal((await noor('DELETE', `/trips/${id}`)).status, 204);
+  assert.equal(await find(), undefined);
+  assert.equal((await noor('POST', '/trips', plan)).status, 201, 'the next visit can be planned');
+  assert.equal((await noor('POST', '/reset')).status, 204);
+  assert.deepEqual((await state()).trips.map((trip) => trip.personId), [JESSE]);
+});
+
+test('a location card stays one when someone changes it', async (t) => {
+  const { as, state } = await start(t);
+  const find = async (id) => (await state()).pages.find((page) => page.id === id);
+  const { isLocation, ...page } = await find(NOORD);
+  assert.equal(isLocation, true);
+  await as(NOOR)('PUT', `/pages/${NOORD}`, page);
+  assert.equal((await find(NOORD)).isLocation, true);
+  await as(NOOR)('PUT', `/pages/${NOORD}`, { ...page, isLocation: false });
+  assert.equal((await find(NOORD)).isLocation, false);
+  const { id } = (await as(NOOR)('POST', '/pages', { ...page, title: 'Locatiekaart: kantoor Zuid', isLocation: true })).data;
+  assert.equal((await find(id)).isLocation, true);
 });
 
 test('bad input is refused in plain words', async (t) => {

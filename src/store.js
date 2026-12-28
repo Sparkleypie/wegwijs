@@ -15,6 +15,9 @@ export const newcomers = computed(() => store.data.people.filter((person) => per
 export const openQuestions = computed(() => store.data.questions.filter((question) => !question.answeredAt)
   .sort((a, b) => b.alsoAskedBy.length - a.alsoAskedBy.length || b.id - a.id));
 
+// Everyone has at most one visit at a time.
+export const myTrip = computed(() => store.data.trips.find((trip) => trip.personId === me.value?.id));
+
 const PHASE_ORDER = { dag: 0, week: 1, maand: 2 };
 export function planOf(personId) {
   const done = new Set(store.data.done.filter((entry) => entry.personId === personId).map((entry) => entry.taskId));

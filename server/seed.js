@@ -1,4 +1,6 @@
-// A made up team, so there is something to show. Nobody here exists, and neither does the location.
+import { CHECKS } from '../src/trip.js';
+
+// A made up team, so there is something to show. Nobody here exists, and neither do the locations.
 
 const PEOPLE = [
   // id, name, role, started this many days ago, buddy
@@ -16,10 +18,11 @@ const PAGES = [
   [1, 'Voor het eerst naar een locatie', 'Op locatie', 1, 20, 1, `Lees dit voordat je op pad gaat. Je gaat nooit onvoorbereid, en nooit zonder iemand die je kunt bellen.
 
 ## Voordat je gaat
-1. Lees de locatiekaart. Die staat bij **Uitleg**, onder Op locatie. Je ziet daar wie je ontvangt, hoe je binnenkomt en welke systemen er staan.
-2. Vraag bij planning wat er speelt en wat er al is geprobeerd.
-3. Spreek af wie je **achterwacht** is. Die collega neemt de telefoon op zolang jij er bent.
-4. Controleer op kantoor of je kunt inloggen op de systemen die je nodig hebt.
+1. Klik bij Vandaag op **Ik ga op pad** en kies de locatie en de dag.
+2. Kies wie je **achterwacht** is. Die collega neemt de telefoon op zolang jij er bent.
+3. Lees de locatiekaart. Daar staat wie je ontvangt, hoe je binnenkomt en welke systemen er staan.
+4. Vraag bij planning wat er speelt en wat er al is geprobeerd.
+5. Controleer op kantoor of je kunt inloggen op de systemen die je nodig hebt.
 
 ## Als je er bent
 1. Meld je bij de contactpersoon en vraag wat er misgaat.
@@ -107,7 +110,20 @@ const PAGES = [
 4. Laat planning weten dat je klaar bent.
 
 ## Let op
-- [NAVRAGEN: waar bewaren we de foto's van een locatie?]`]
+- [NAVRAGEN: waar bewaren we de foto's van een locatie?]`],
+  [10, 'Locatiekaart: magazijn Oost', 'Op locatie', 3, 140, 3, `Dit magazijn is verzonnen. Zo kan de kaart van een echte locatie eruitzien.
+
+## Ontvangst
+- **Contactpersoon:** de teamleider van het magazijn. Vraag ernaar bij de balie.
+- **Binnenkomen:** via de personeelsingang aan de achterkant. Neem je pas mee.
+
+## Wat er staat
+- De netwerkkast, in het kantoor boven de laadruimte.
+- Acht scanners en een labelprinter, op de werkvloer.
+
+## Let op
+- Draag op de werkvloer een hesje en veiligheidsschoenen.
+- Tussen 6.00 en 9.00 uur wordt er geladen. Zet het netwerk dan nooit uit.`]
 ];
 
 const TOPICS = [
@@ -128,7 +144,7 @@ const TASKS = [
   ['dag', 'Loop een rondje langs het team', 'Vraag iedereen waarvoor je bij diegene moet zijn.', null, null],
   ['dag', 'Ontdek wat waar staat op SharePoint', '', 6, 2],
   ['week', 'Loop een dag mee op locatie', 'Kijk alleen mee. Schrijf op wat je niet begrijpt en zet het bij Vragen.', null, null],
-  ['week', 'Bereid je eerste eigen bezoek voor', 'Loop de uitleg samen met je begeleider door.', 1, null],
+  ['week', 'Bereid je eerste eigen bezoek voor', 'Klik op "Ik ga op pad" en loop het lijstje samen met je begeleider door.', 1, null],
   ['week', 'Vraag toegang aan tot de systemen die je nodig hebt', '', 8, 4],
   ['week', 'Lees wat je doet bij een storing', '', 4, 5],
   ['week', 'Kijk mee bij een wijziging', 'Vraag vooral hoe alles terug te zetten is.', 3, 3],
@@ -149,6 +165,9 @@ const QUESTIONS = [
   ['Waar staan de oude handleidingen?', 7, 15, null, [], 'Op SharePoint, in de map Archief. Ze worden niet meer bijgewerkt, dus vraag mij even of het nog klopt.', null, 3]
 ];
 
+// Jesse is on the road today, with everything arranged.
+const TRIP = { person: 7, page: 10, standby: 3 };
+
 export function seed(db) {
   const ago = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
   const insert = (table, columns) => {
@@ -159,9 +178,9 @@ export function seed(db) {
   const person = insert('people', ['id', 'name', 'role', 'started_at', 'buddy_id']);
   for (const [id, name, role, days, buddy] of PEOPLE) person(id, name, role, ago(days), buddy);
 
-  const page = insert('pages', ['id', 'title', 'category', 'body', 'owner_id', 'updated_by', 'updated_at', 'checked_at']);
+  const page = insert('pages', ['id', 'title', 'category', 'body', 'owner_id', 'is_location', 'updated_by', 'updated_at', 'checked_at']);
   for (const [id, title, category, owner, checked, author, body] of PAGES) {
-    page(id, title, category, body, owner, author, ago(checked ?? 2), checked === null ? null : ago(checked));
+    page(id, title, category, body, owner, Number(title.startsWith('Locatiekaart:')), author, ago(checked ?? 2), checked === null ? null : ago(checked));
   }
 
   const topic = insert('topics', ['name', 'note', 'person_id', 'backup_id']);
@@ -178,4 +197,8 @@ export function seed(db) {
     const id = question(text, askedBy, ago(days), about, answer, answerPage, answeredBy, answeredBy && ago(days - 1));
     for (const other of others) same(id, other);
   }
+
+  const trip = insert('trips', ['person_id', 'page_id', 'day', 'standby_id', 'standby_says'])(TRIP.person, TRIP.page, new Date().toLocaleDateString('sv'), TRIP.standby, 'ja');
+  const ready = insert('trip_ready', ['trip_id', 'item']);
+  for (const { id } of CHECKS) ready(trip, id);
 }

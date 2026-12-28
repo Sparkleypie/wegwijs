@@ -1,4 +1,5 @@
 const date = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+const weekday = new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
 const relative = new Intl.RelativeTimeFormat('nl-NL', { numeric: 'auto' });
 
 const daysSince = (iso) => Math.round((new Date().setHours(12, 0, 0, 0) - new Date(iso).setHours(12, 0, 0, 0)) / 86_400_000);
@@ -10,7 +11,12 @@ export function ago(iso) {
   if (days < 60) return relative.format(-Math.round(days / 7), 'week');
   return relative.format(-Math.round(days / 30.4), 'month');
 }
-export const today = () => new Intl.DateTimeFormat('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+export const today = () => weekday.format(new Date());
+export const dayKey = (time = Date.now()) => new Date(time).toLocaleDateString('sv'); // 2027-01-04
+export function dayName(key) {
+  const days = -daysSince(`${key}T12:00`);
+  return Math.abs(days) <= 2 ? relative.format(days, 'day') : weekday.format(new Date(`${key}T12:00`));
+}
 export const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 // A title halfway a sentence: only the first letter changes, so names like SharePoint stay as they are.
 export const midway = (title) => title.charAt(0).toLowerCase() + title.slice(1);

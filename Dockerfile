@@ -19,7 +19,7 @@ WORKDIR /app
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/server ./server
-COPY --from=build /app/src/text.js ./src/text.js
+COPY --from=build /app/src/text.js /app/src/trip.js ./src/
 COPY --from=build /app/dist ./dist
 COPY --from=build --chown=node:node /empty /data
 

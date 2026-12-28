@@ -2,6 +2,7 @@ import express from 'express';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { countGaps } from '../src/text.js';
+import { CHECKS } from '../src/trip.js';
 import { reset, transaction } from './db.js';
 import { createGate } from './gate.js';
 
@@ -18,6 +19,7 @@ class HttpError extends Error {
 }
 const fail = (status, message) => { throw new HttpError(status, message); };
 const now = () => new Date().toISOString();
+export const dayKey = (time = Date.now()) => new Date(time).toLocaleDateString('sv'); // 2027-01-04, where the server is
 
 function text(value, label, { min = 1, max }) {
   if (value !== undefined && value !== null && typeof value !== 'string') fail(400, `${label} moet tekst zijn.`);
@@ -87,12 +89,13 @@ export function createApp({ db, staticDir, password, version = 'dev', trustProxy
 
   api.get('/state', (req, res) => {
     const others = Map.groupBy(all('SELECT * FROM same_question'), (entry) => entry.question_id);
+    const ready = Map.groupBy(all('SELECT * FROM trip_ready'), (entry) => entry.trip_id);
     res.json({
       isShared: Boolean(gate),
       people: all('SELECT * FROM people ORDER BY name').map((p) => ({ id: p.id, name: p.name, role: p.role, startedAt: p.started_at, buddyId: p.buddy_id })),
       pages: all('SELECT * FROM pages ORDER BY title COLLATE NOCASE').map((p) => ({
         id: p.id, title: p.title, category: p.category, body: p.body, ownerId: p.owner_id,
-        updatedBy: p.updated_by, updatedAt: p.updated_at, checkedAt: p.checked_at,
+        updatedBy: p.updated_by, updatedAt: p.updated_at, checkedAt: p.checked_at, isLocation: Boolean(p.is_location),
         // new: the owner has not seen this version yet. gap: something in it still has to be found out. old: it has been too long.
         needsCheck: p.checked_at === null ? 'new' : countGaps(p.body) ? 'gap' : isOld(p) ? 'old' : null
       })),
@@ -103,7 +106,11 @@ export function createApp({ db, staticDir, password, version = 'dev', trustProxy
       })),
       topics: all('SELECT * FROM topics ORDER BY name COLLATE NOCASE').map((t) => ({ id: t.id, name: t.name, note: t.note, personId: t.person_id, backupId: t.backup_id })),
       tasks: all('SELECT * FROM tasks ORDER BY id').map((t) => ({ id: t.id, phase: t.phase, title: t.title, detail: t.detail, pageId: t.page_id, helperId: t.helper_id })),
-      done: all('SELECT * FROM task_done').map((d) => ({ taskId: d.task_id, personId: d.person_id }))
+      done: all('SELECT * FROM task_done').map((d) => ({ taskId: d.task_id, personId: d.person_id })),
+      trips: all('SELECT * FROM trips ORDER BY day, id').map((t) => ({
+        id: t.id, personId: t.person_id, pageId: t.page_id, day: t.day, standbyId: t.standby_id, standbySays: t.standby_says,
+        ready: (ready.get(t.id) ?? []).map((entry) => entry.item)
+      }))
     });
   });
 
@@ -115,11 +122,12 @@ export function createApp({ db, staticDir, password, version = 'dev', trustProxy
 
   // --- pages
 
-  const readPage = (body) => ({
+  const readPage = (body, isLocation = false) => ({
     title: text(body.title, 'De titel', { max: 120 }),
     category: text(body.category, 'Het onderwerp', { max: 40 }),
     body: text(body.body, 'De uitleg', { max: 20_000 }),
-    owner: existing('people', body.ownerId, 'Kies wie de pagina bijhoudt.').id
+    owner: existing('people', body.ownerId, 'Kies wie de pagina bijhoudt.').id,
+    location: Number(body.isLocation ?? isLocation)
   });
   // Only the owner's own eyes count as a check. Anyone else's version waits for them.
   const checkedBy = (person, owner) => (person.id === owner ? now() : null);
@@ -128,8 +136,8 @@ export function createApp({ db, staticDir, password, version = 'dev', trustProxy
     const page = readPage(req.body);
     const question = optional('questions', req.body.questionId, 'Die vraag bestaat niet meer.');
     const id = transaction(db, () => {
-      const { lastInsertRowid } = run('INSERT INTO pages (title, category, body, owner_id, updated_by, updated_at, checked_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        page.title, page.category, page.body, page.owner, req.person.id, now(), checkedBy(req.person, page.owner));
+      const { lastInsertRowid } = run('INSERT INTO pages (title, category, body, owner_id, is_location, updated_by, updated_at, checked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        page.title, page.category, page.body, page.owner, page.location, req.person.id, now(), checkedBy(req.person, page.owner));
       if (question) answer(question, { pageId: Number(lastInsertRowid) }, req.person);
       return Number(lastInsertRowid);
     });
@@ -137,10 +145,10 @@ export function createApp({ db, staticDir, password, version = 'dev', trustProxy
   });
 
   api.put('/pages/:id', (req, res) => {
-    const { id } = fromPath('pages', req);
-    const page = readPage(req.body);
-    run('UPDATE pages SET title = ?, category = ?, body = ?, owner_id = ?, updated_by = ?, updated_at = ?, checked_at = ? WHERE id = ?',
-      page.title, page.category, page.body, page.owner, req.person.id, now(), checkedBy(req.person, page.owner), id);
+    const { id, is_location: isLocation } = fromPath('pages', req);
+    const page = readPage(req.body, isLocation);
+    run('UPDATE pages SET title = ?, category = ?, body = ?, owner_id = ?, is_location = ?, updated_by = ?, updated_at = ?, checked_at = ? WHERE id = ?',
+      page.title, page.category, page.body, page.owner, page.location, req.person.id, now(), checkedBy(req.person, page.owner), id);
     res.json({ id });
   });
 
@@ -211,6 +219,60 @@ export function createApp({ db, staticDir, password, version = 'dev', trustProxy
   });
   api.delete('/tasks/:id/done', (req, res) => {
     run('DELETE FROM task_done WHERE task_id = ? AND person_id = ?', fromPath('tasks', req).id, newcomer(req));
+    res.status(204).end();
+  });
+
+  // --- visits to a location
+
+  const readDay = (value) => {
+    const isDay = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(`${value}T00:00Z`).toJSON()?.startsWith(value);
+    if (!isDay) fail(400, 'Kies op welke dag je gaat.');
+    if (value < dayKey()) fail(400, 'Die dag is al geweest.');
+    return value;
+  };
+  const readStandby = (value, person) => {
+    const standby = existing('people', value, 'Kies wie je achterwacht is.');
+    if (standby.id === person.id) fail(400, 'Je kunt niet je eigen achterwacht zijn.');
+    if (standby.buddy_id) fail(400, `${standby.name} is zelf nog nieuw. Kies een ervaren collega.`);
+    return standby.id;
+  };
+  const ownTrip = (req) => {
+    const trip = fromPath('trips', req);
+    return trip.person_id === req.person.id ? trip : fail(403, 'Dit bezoek is van een collega.');
+  };
+  const readItem = (req) => CHECKS.find(({ id }) => id === req.params.item)?.id ?? fail(404, 'Dat staat niet op de lijst.');
+
+  api.post('/trips', (req, res) => {
+    const page = existing('pages', req.body.pageId, 'Kies een locatie.');
+    if (!page.is_location) fail(400, 'Kies een locatie.');
+    const [day, standby] = [readDay(req.body.day), readStandby(req.body.standbyId, req.person)];
+    if (get('SELECT 1 FROM trips WHERE person_id = ?', req.person.id)) fail(409, 'Je hebt al een bezoek klaarstaan. Rond dat eerst af.');
+    const { lastInsertRowid } = run('INSERT INTO trips (person_id, page_id, day, standby_id) VALUES (?, ?, ?, ?)', req.person.id, page.id, day, standby);
+    res.status(201).json({ id: Number(lastInsertRowid) });
+  });
+  api.delete('/trips/:id', (req, res) => {
+    run('DELETE FROM trips WHERE id = ?', ownTrip(req).id);
+    res.status(204).end();
+  });
+  api.put('/trips/:id/standby', (req, res) => {
+    const { id } = ownTrip(req);
+    run('UPDATE trips SET standby_id = ?, standby_says = NULL WHERE id = ?', readStandby(req.body.standbyId, req.person), id);
+    res.status(204).end();
+  });
+  // Only the person who is asked can promise to pick up the phone.
+  api.put('/trips/:id/answer', (req, res) => {
+    const trip = fromPath('trips', req);
+    if (trip.standby_id !== req.person.id) fail(403, 'Deze vraag is voor een collega.');
+    if (!['ja', 'nee'].includes(req.body.says)) fail(400, 'Kies ja of nee.');
+    run('UPDATE trips SET standby_says = ? WHERE id = ?', req.body.says, trip.id);
+    res.status(204).end();
+  });
+  api.put('/trips/:id/ready/:item', (req, res) => {
+    run('INSERT INTO trip_ready (trip_id, item) VALUES (?, ?) ON CONFLICT DO NOTHING', ownTrip(req).id, readItem(req));
+    res.status(204).end();
+  });
+  api.delete('/trips/:id/ready/:item', (req, res) => {
+    run('DELETE FROM trip_ready WHERE trip_id = ? AND item = ?', ownTrip(req).id, readItem(req));
     res.status(204).end();
   });
 
